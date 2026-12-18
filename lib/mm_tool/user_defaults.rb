@@ -1,11 +1,25 @@
 module MmTool
 
+  require 'fileutils'
+
   #=============================================================================
   # This module consolidates all of the default options for MmTool.
   #=============================================================================
 
-  PATH_IGNORE_LIST   = File.join(Dir.home, '.mm_tool', 'ignored_file_list.txt')
-  PATH_USER_DEFAULTS = File.join(Dir.home, '.mm_tool', 'com.balthisar.mm_tool.rc')
+  # Resolve an XDG base directory from an environment variable, falling back
+  # to the XDG default under the user's home directory when unset, empty, or
+  # not an absolute path.
+  def self.xdg_home(env_var, *fallback)
+    value = ENV[env_var].to_s
+    return File.join(Dir.home, *fallback) if value.empty? || value !~ /\A(\/|[A-Za-z]:[\\\/])/
+    value
+  end
+
+  XDG_CONFIG_HOME = xdg_home('XDG_CONFIG_HOME', '.config')
+  XDG_STATE_HOME  = xdg_home('XDG_STATE_HOME', '.local', 'state')
+
+  PATH_IGNORE_LIST   = File.join(XDG_STATE_HOME, 'mm_tool', 'ignored_file_list.txt')
+  PATH_USER_DEFAULTS = File.join(XDG_CONFIG_HOME, 'mm_tool', 'com.balthisar.mm_tool.rc')
 
   #noinspection RubyResolve
   USER_DEFAULTS = {
